@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文本符号查找替换工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>文本符号查找替换工具</h1>
+            <p>快速查找并替换文本中的符号或字符串</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <label for="inputText">输入文本</label>
+                <textarea id="inputText" placeholder="在此粘贴或输入您的文本..."></textarea>
+            </section>
+
+            <section class="controls-section">
+                <div class="control-group">
+                    <div class="input-wrapper">
+                        <label for="findText">查找目标</label>
+                        <input type="text" id="findText" placeholder="要查找的符号或文本">
+                    </div>
+                    <div class="input-wrapper">
+                        <label for="replaceText">替换为</label>
+                        <input type="text" id="replaceText" placeholder="新的符号或文本（输入\n表示换行）">
+                        <button type="button" id="insertNewlineBtn" class="insert-btn">插入换行符</button>
+                    </div>
+                </div>
+
+                <div class="options-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="caseSensitive"> 区分大小写
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="useRegex"> 使用正则表达式
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="globalMatch" checked> 全局替换
+                    </label>
+                </div>
+
+                <div class="actions-group">
+                    <button id="replaceBtn" class="primary-btn">执行替换</button>
+                    <button id="clearBtn" class="secondary-btn">清空</button>
+                    <button id="copyBtn" class="secondary-btn">复制结果</button>
+                </div>
+                
+                <div id="stats" class="stats-info"></div>
+            </section>
+
+            <section class="output-section">
+                <label for="outputText">结果文本</label>
+                <textarea id="outputText" readonly placeholder="替换后的结果将显示在这里..."></textarea>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
