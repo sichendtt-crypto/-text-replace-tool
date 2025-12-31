@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Archive - 年度总结</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar">
+            <div class="nav-left">
+                <span class="logo">2026 Archive</span>
+            </div>
+            <div class="nav-center">
+                <div class="year-progress">
+                    <span class="progress-label">Year Progress</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="yearProgress"></div>
+                    </div>
+                    <span class="progress-percent" id="yearPercent">0%</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <!-- 数据管理按钮 -->
+                <button class="data-btn" id="dataManageBtn" title="数据管理">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                </button>
+                <button class="moment-toggle" id="momentToggle">
+                    <span class="toggle-dot"></span>
+                    <span class="toggle-text">Only Moments</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- 数据管理弹窗 -->
+        <div class="data-modal" id="dataModal">
+            <div class="modal-overlay" id="modalOverlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>数据管理</h3>
+                    <button class="modal-close" id="modalClose">×</button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-tip">定期备份数据，防止丢失。建议保存到云盘或发送给自己。</p>
+                    
+                    <div class="data-actions">
+                        <button class="data-action-btn export-btn" id="exportDataBtn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>导出数据</span>
+                            <small>下载 JSON 备份文件</small>
+                        </button>
+                        
+                        <label class="data-action-btn import-btn" for="importDataInput">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <span>导入数据</span>
+                            <small>从备份文件恢复</small>
+                        </label>
+                        <input type="file" id="importDataInput" accept=".json" style="display: none;">
+                    </div>
+                    
+                    <div class="data-info">
+                        <div class="info-item">
+                            <span class="info-label">当前记录天数</span>
+                            <span class="info-value" id="dataRecordDays">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">高光时刻</span>
+                            <span class="info-value" id="dataMoments">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">上次备份</span>
+                            <span class="info-value" id="dataLastBackup">从未</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 视图切换 -->
+        <div class="view-switcher">
+            <button class="view-btn active" data-view="year">年</button>
+            <button class="view-btn" data-view="month">月</button>
+            <button class="view-btn" data-view="week">周</button>
+            <button class="view-btn" data-view="day">日</button>
+        </div>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 年视图 -->
+            <div class="view-container active" id="yearView">
+                <div class="bento-grid">
+                    <!-- 年度放映厅 -->
+                    <div class="bento-card card-large moment-theater">
+                        <div class="card-header">
+                            <h2>年度放映厅</h2>
+                            <span class="card-badge">Moments</span>
+                        </div>
+                        <div class="theater-content" id="theaterContent">
+                            <!-- 动态填充 -->
+                        </div>
+                        <div class="theater-nav">
+                            <button class="theater-btn prev" id="prevMoment">←</button>
+                            <div class="theater-dots" id="theaterDots"></div>
+                            <button class="theater-btn next" id="nextMoment">→</button>
+                        </div>
+                    </div>
+
+                    <!-- 心情贡献图 -->
+                    <div class="bento-card card-wide contribution-card">
+                        <div class="card-header">
+                            <h2>365 Days Mood</h2>
+                            <div class="mood-legend">
+                                <span class="legend-item"><i class="mood-dot mood-1"></i>Low</span>
+                                <span class="legend-item"><i class="mood-dot mood-3"></i>Normal</span>
+                                <span class="legend-item"><i class="mood-dot mood-5"></i>Great</span>
+                            </div>
+                        </div>
+                        <div class="contribution-graph" id="contributionGraph">
+                            <!-- 动态生成 -->
+                        </div>
+                        <div class="month-labels" id="monthLabels"></div>
+                    </div>
+
+                    <!-- 数据圆环 - 身体状态 -->
+                    <div class="bento-card card-small widget-card">
+                        <div class="card-header">
+                            <h3>身体状态</h3>
+                        </div>
+                        <div class="ring-container">
+                            <svg class="ring-svg" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                                <circle class="ring-fill ring-health" cx="60" cy="60" r="50" id="healthRing"/>
+                            </svg>
+                            <div class="ring-value" id="healthValue">78%</div>
+                        </div>
+                        <div class="widget-stats">
+                            <span class="stat-item">运动 42 天</span>
+                            <span class="stat-item">睡眠 7.2h/天</span>
+                        </div>
+                    </div>
+
+                    <!-- 数据圆环 - 学习时长 -->
+                    <div class="bento-card card-small widget-card">
+                        <div class="card-header">
+                            <h3>学习时长</h3>
+                        </div>
+                        <div class="ring-container">
+                            <svg class="ring-svg" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                                <circle class="ring-fill ring-study" cx="60" cy="60" r="50" id="studyRing"/>
+                            </svg>
+                            <div class="ring-value" id="studyValue">156h</div>
+                        </div>
+                        <div class="widget-stats">
+                            <span class="stat-item">阅读 23 本</span>
+                            <span class="stat-item">课程 8 门</span>
+                        </div>
+                    </div>
+
+                    <!-- 数据圆环 - 阅读时长 -->
+                    <div class="bento-card card-small widget-card">
+                        <div class="card-header">
+                            <h3>阅读时长</h3>
+                        </div>
+                        <div class="ring-container">
+                            <svg class="ring-svg" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                                <circle class="ring-fill ring-reading" cx="60" cy="60" r="50" id="readingRing"/>
+                            </svg>
+                            <div class="ring-value" id="readingValue">0h</div>
+                        </div>
+                        <div class="widget-stats" id="readingStats">
+                            <span class="stat-item">阅读 0 本</span>
+                            <span class="stat-item">完成 0 本</span>
+                        </div>
+                    </div>
+
+                    <!-- 年度关键词 -->
+                    <div class="bento-card card-medium keywords-card">
+                        <div class="card-header">
+                            <h2>年度关键词</h2>
+                        </div>
+                        <div class="keywords-cloud">
+                            <span class="keyword size-lg">成长</span>
+                            <span class="keyword size-md">突破</span>
+                            <span class="keyword size-sm">坚持</span>
+                            <span class="keyword size-lg">探索</span>
+                            <span class="keyword size-md">感恩</span>
+                            <span class="keyword size-sm">平衡</span>
+                            <span class="keyword size-md">创造</span>
+                            <span class="keyword size-sm">连接</span>
+                        </div>
+                    </div>
+
+                    <!-- 年度数字 -->
+                    <div class="bento-card card-medium numbers-card">
+                        <div class="card-header">
+                            <h2>年度数字</h2>
+                        </div>
+                        <div class="numbers-grid">
+                            <div class="number-item">
+                                <span class="number-value">365</span>
+                                <span class="number-label">记录天数</span>
+                            </div>
+                            <div class="number-item">
+                                <span class="number-value">128</span>
+                                <span class="number-label">高光时刻</span>
+                            </div>
+                            <div class="number-item">
+                                <span class="number-value">52</span>
+                                <span class="number-label">完成周目标</span>
+                            </div>
+                            <div class="number-item">
+                                <span class="number-value">12</span>
+                                <span class="number-label">月度复盘</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 年度运动统计 -->
+                    <div class="bento-card card-medium year-exercise-card">
+                        <div class="card-header">
+                            <h2>年度运动</h2>
+                        </div>
+                        <div class="year-exercise-stats">
+                            <div class="year-stat-item">
+                                <span class="year-stat-value" id="yearExerciseDays">42</span>
+                                <span class="year-stat-label">运动天数</span>
+                            </div>
+                            <div class="year-stat-item">
+                                <span class="year-stat-value" id="yearExerciseCalories">28,500</span>
+                                <span class="year-stat-label">消耗千卡</span>
+                            </div>
+                            <div class="year-stat-item">
+                                <span class="year-stat-value" id="yearExerciseDistance">186</span>
+                                <span class="year-stat-label">总公里数</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 年度书架 -->
+                    <div class="bento-card card-wide year-bookshelf-card">
+                        <div class="card-header">
+                            <h2>年度书架</h2>
+                            <span class="books-count" id="yearBooksCount">23 本</span>
+                        </div>
+                        <div class="year-bookshelf" id="yearBookshelf">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+
+                    <!-- 年度照片墙 -->
+                    <div class="bento-card card-wide year-photo-wall-card">
+                        <div class="card-header">
+                            <h2>年度照片墙</h2>
+                            <span class="photos-count" id="yearPhotosCount">0 张</span>
+                        </div>
+                        <div class="year-photo-grid" id="yearPhotoGrid">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 月视图 -->
+            <div class="view-container" id="monthView">
+                <div class="bento-grid">
+                    <div class="bento-card card-full month-header-card">
+                        <div class="month-selector">
+                            <button class="month-nav-btn" id="prevMonth">←</button>
+                            <h2 class="current-month" id="currentMonth">2026年1月</h2>
+                            <button class="month-nav-btn" id="nextMonth">→</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bento-card card-large events-card">
+                        <div class="card-header">
+                            <h2>本月大事件</h2>
+                        </div>
+                        <div class="events-list" id="monthEvents">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+
+                    <div class="bento-card card-medium metrics-card">
+                        <div class="card-header">
+                            <h2>关键指标</h2>
+                        </div>
+                        <div class="metrics-list" id="monthMetrics">
+                            <div class="metric-item">
+                                <span class="metric-icon">🏃</span>
+                                <div class="metric-info">
+                                    <span class="metric-name">运动</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 75%"></div>
+                                    </div>
+                                </div>
+                                <span class="metric-value">15天</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-icon">📚</span>
+                                <div class="metric-info">
+                                    <span class="metric-name">阅读</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                                <span class="metric-value">3本</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-icon">💤</span>
+                                <div class="metric-info">
+                                    <span class="metric-name">睡眠</span>
+                                    <div class="metric-bar">
+                                        <div class="metric-fill" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <span class="metric-value">7.5h</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 本月阅读 -->
+                    <div class="bento-card card-full month-reading-card">
+                        <div class="card-header">
+                            <h2>本月阅读</h2>
+                        </div>
+                        <div class="month-books-list" id="monthBooks">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 周视图 -->
+            <div class="view-container" id="weekView">
+                <div class="bento-grid">
+                    <div class="bento-card card-full week-header-card">
+                        <div class="week-selector">
+                            <button class="week-nav-btn" id="prevWeek">←</button>
+                            <h2 class="current-week" id="currentWeek">第 1 周</h2>
+                            <button class="week-nav-btn" id="nextWeek">→</button>
+                        </div>
+                        <span class="week-range" id="weekRange">1月1日 - 1月7日</span>
+                    </div>
+
+                    <div class="bento-card card-large week-timeline">
+                        <div class="card-header">
+                            <h2>本周时间线</h2>
+                        </div>
+                        <div class="timeline" id="weekTimeline">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+
+                    <div class="bento-card card-medium week-summary">
+                        <div class="card-header">
+                            <h2>周总结</h2>
+                        </div>
+                        <div class="summary-content">
+                            <p class="summary-text">这一周完成了项目的核心功能开发，保持了良好的作息习惯。</p>
+                            <div class="summary-tags">
+                                <span class="tag">高效</span>
+                                <span class="tag">专注</span>
+                                <span class="tag">平衡</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 本周运动 -->
+                    <div class="bento-card card-medium week-exercise">
+                        <div class="card-header">
+                            <h2>本周运动</h2>
+                            <span class="week-exercise-total" id="weekExerciseTotal">5次</span>
+                        </div>
+                        <div class="week-exercise-list" id="weekExerciseList">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+
+                    <!-- 本周阅读 -->
+                    <div class="bento-card card-medium week-reading">
+                        <div class="card-header">
+                            <h2>本周阅读</h2>
+                        </div>
+                        <div class="week-books-list" id="weekBooks">
+                            <!-- 动态填充 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 日视图 -->
+            <div class="view-container" id="dayView">
+                <div class="bento-grid">
+                    <div class="bento-card card-full day-header-card">
+                        <div class="day-selector">
+                            <button class="day-nav-btn" id="prevDay">←</button>
+                            <h2 class="current-day" id="currentDay">2026年1月1日</h2>
+                            <button class="day-nav-btn" id="nextDay">→</button>
+                        </div>
+                        <div class="day-header-bottom">
+                            <span class="day-weekday" id="dayWeekday">星期三</span>
+                            <!-- 高光时刻标记 -->
+                            <button class="moment-mark-btn" id="momentMarkBtn" title="标记为高光时刻">
+                                <span class="moment-star">⭐</span>
+                                <span class="moment-mark-text">标记为高光时刻</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bento-card card-large day-journal">
+                        <div class="card-header">
+                            <h2>今日记录</h2>
+                            <!-- 心情选择器 -->
+                            <div class="mood-selector" id="moodSelector">
+                                <span class="mood-option" data-mood="1" title="低落">😔</span>
+                                <span class="mood-option" data-mood="2" title="一般">😐</span>
+                                <span class="mood-option" data-mood="3" title="还好">🙂</span>
+                                <span class="mood-option" data-mood="4" title="不错">😊</span>
+                                <span class="mood-option" data-mood="5" title="很棒">😄</span>
+                            </div>
+                        </div>
+                        <div class="journal-content" id="journalContent">
+                            <p>新年第一天，充满希望和期待。制定了年度目标，开始执行新的计划。</p>
+                        </div>
+                        <!-- 照片展示区 -->
+                        <div class="journal-photos" id="journalPhotos">
+                            <!-- 动态填充上传的照片 -->
+                        </div>
+                        <!-- 快速上传照片 -->
+                        <div class="photo-upload-section">
+                            <label class="photo-upload-btn" for="photoUpload">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>上传照片</span>
+                            </label>
+                            <input type="file" id="photoUpload" class="photo-upload-input" accept="image/*" multiple>
+                            <div class="uploaded-photos" id="uploadedPhotos">
+                                <!-- 上传的照片预览 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 运动记录 -->
+                    <div class="bento-card card-medium day-exercise">
+                        <div class="card-header">
+                            <h2>今日运动</h2>
+                            <span class="exercise-icon">🏃</span>
+                        </div>
+                        <div class="exercise-content" id="dayExercise">
+                            <div class="exercise-type">
+                                <span class="exercise-label">类型</span>
+                                <span class="exercise-value" id="exerciseType">跑步</span>
+                            </div>
+                            <div class="exercise-stats">
+                                <div class="exercise-stat">
+                                    <span class="stat-number" id="exerciseDuration">45</span>
+                                    <span class="stat-label">分钟</span>
+                                </div>
+                                <div class="exercise-stat">
+                                    <span class="stat-number" id="exerciseDistance">5</span>
+                                    <span class="stat-label">公里</span>
+                                </div>
+                                <div class="exercise-stat">
+                                    <span class="stat-number" id="exerciseCalories">320</span>
+                                    <span class="stat-label">千卡</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-exercise-tip" id="noExerciseTip" style="display: none;">
+                            <span>今天还没有运动记录</span>
+                            <button class="add-exercise-btn" id="addExerciseBtn">+ 添加运动</button>
+                        </div>
+                    </div>
+
+                    <!-- 阅读记录 -->
+                    <div class="bento-card card-medium day-reading">
+                        <div class="card-header">
+                            <h2>今日阅读</h2>
+                            <span class="reading-icon">📚</span>
+                        </div>
+                        <div class="reading-content" id="dayReading">
+                            <div class="reading-book">
+                                <img class="book-cover" id="bookCover" src="https://img2.doubanio.com/view/subject/l/public/s29643Mo.jpg" alt="书籍封面">
+                                <div class="book-info">
+                                    <h3 class="book-name" id="bookName">原则</h3>
+                                    <div class="book-progress">
+                                        <span class="pages-read" id="pagesRead">30</span>
+                                        <span class="pages-label">页</span>
+                                    </div>
+                                    <p class="book-notes" id="bookNotes">今天读了关于生活原则的部分，很有启发</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-reading-tip" id="noReadingTip" style="display: none;">
+                            <span>今天还没有阅读记录</span>
+                            <button class="add-reading-btn" id="addReadingBtn">+ 添加阅读</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
