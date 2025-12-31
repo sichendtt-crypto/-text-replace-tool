@@ -444,19 +444,153 @@ function initMomentToggle() {
         showOnlyMoments = !showOnlyMoments;
         toggle.classList.toggle('active', showOnlyMoments);
         
-        const cards = document.querySelectorAll('.bento-card');
-        cards.forEach(card => {
-            if (showOnlyMoments) {
-                if (!card.classList.contains('moment-theater') && 
-                    !card.classList.contains('contribution-card')) {
-                    card.classList.add('hidden-by-filter');
-                }
-            } else {
-                card.classList.remove('hidden-by-filter');
-            }
-        });
+        if (showOnlyMoments) {
+            showMomentsOnlyView();
+        } else {
+            hideMomentsOnlyView();
+        }
     });
 }
+
+// 显示仅高光时刻视图
+function showMomentsOnlyView() {
+    // 隐藏所有视图
+    const viewContainers = document.querySelectorAll('.view-container');
+    viewContainers.forEach(v => v.classList.remove('active'));
+    
+    // 隐藏视图切换器
+    const viewSwitcher = document.querySelector('.view-switcher');
+    if (viewSwitcher) viewSwitcher.style.display = 'none';
+    
+    // 创建或更新高光时刻视图
+    let momentsView = document.getElementById('momentsOnlyView');
+    if (!momentsView) {
+        momentsView = document.createElement('div');
+        momentsView.id = 'momentsOnlyView';
+        momentsView.className = 'view-container moments-only-view';
+        document.querySelector('.main-content').appendChild(momentsView);
+    }
+    
+    // 获取数据
+    const localData = loadLocalData();
+    const momentDays = localData.momentDays || {};
+    const journalData = localData.journalData || {};
+    const moodData = localData.moodData || {};
+    const photos = localData.photos || {};
+    
+    // 收集所有高光时刻
+    const moments = [];
+    Object.keys(momentDays).forEach(dateStr => {
+        if (momentDays[dateStr] === true) {
+            moments.push({
+                date: dateStr,
+                journal: journalData[dateStr] || '',
+                mood: moodData[dateStr] || 0,
+                photos: photos[dateStr] || []
+            });
+        }
+    });
+    
+    // 按日期倒序
+    moments.sort((a, b) => new Date(b.date) - new Date(a.date));
+    
+    // 渲染内容
+    if (moments.length === 0) {
+        momentsView.innerHTML = `
+            <div class="moments-empty">
+                <div class="moments-empty-icon">⭐</div>
+                <h3>还没有高光时刻</h3>
+                <p>在日视图中标记你的高光时刻，它们会出现在这里</p>
+            </div>
+        `;
+    } else {
+        momentsView.innerHTML = `
+            <div class="moments-header">
+                <h2>⭐ 高光时刻 <span class="moments-count">${moments.length} 个</span></h2>
+            </div>
+            <div class="moments-list">
+                ${moments.map(m => `
+                    <div class="moment-card">
+                        <div class="moment-card-header">
+                            <span class="moment-card-date">${formatDateCN(m.date)}</span>
+                            <span class="moment-card-mood">${getMoodEmoji(m.mood)}</span>
+                        </div>
+                        ${m.journal ? `<div class="moment-card-journal">${m.journal}</div>` : ''}
+                        ${m.photos.length > 0 ? `
+                            <div class="moment-card-photos">
+                                ${m.photos.map((photo, idx) => `
+                                    <div class="moment-card-photo" onclick="openMomentPhoto('${m.date}', ${idx})">
+                                        <img src="${photo}" alt="照片" loading="lazy">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+    
+    momentsView.classList.add('active');
+}
+
+// 隐藏高光时刻视图
+function hideMomentsOnlyView() {
+    const momentsView = document.getElementById('momentsOnlyView');
+    if (momentsView) momentsView.classList.remove('active');
+    
+    // 显示视图切换器
+    const viewSwitcher = document.querySelector('.view-switcher');
+    if (viewSwitcher) viewSwitcher.style.display = '';
+    
+    // 恢复当前激活的视图
+    const activeBtn = document.querySelector('.view-btn.active');
+    if (activeBtn) {
+        const targetView = activeBtn.dataset.view;
+        const viewContainer = document.getElementById(`${targetView}View`);
+        if (viewContainer) viewContainer.classList.add('active');
+    } else {
+        // 默认显示年视图
+        const yearView = document.getElementById('yearView');
+        if (yearView) yearView.classList.add('active');
+    }
+}
+
+// 打开高光时刻中的照片
+window.openMomentPhoto = function(dateStr, photoIndex) {
+    const localData = loadLocalData();
+    const photos = localData.photos || {};
+    const momentDays = localData.momentDays || {};
+    
+    // 只收集高光时刻的照片
+    const allMomentPhotos = [];
+    Object.keys(momentDays).forEach(date => {
+        if (momentDays[date] === true && photos[date]) {
+            photos[date].forEach(photo => {
+                allMomentPhotos.push({
+                    date: date,
+                    photo: photo,
+                    isMoment: true
+                });
+            });
+        }
+    });
+    
+    // 按日期倒序
+    allMomentPhotos.sort((a, b) => new Date(b.date) - new Date(a.date));
+    
+    // 找到当前照片的索引
+    let targetIndex = 0;
+    const targetPhotos = photos[dateStr] || [];
+    if (targetPhotos[photoIndex]) {
+        targetIndex = allMomentPhotos.findIndex(p => p.date === dateStr && p.photo === targetPhotos[photoIndex]);
+        if (targetIndex < 0) targetIndex = 0;
+    }
+    
+    // 更新照片墙数据并打开灯箱
+    window.photoWallData = allMomentPhotos;
+    openLightbox(targetIndex);
+};
 
 // ===== Month View =====
 let currentMonth = 1;

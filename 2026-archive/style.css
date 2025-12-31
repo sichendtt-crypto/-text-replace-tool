@@ -2054,3 +2054,138 @@ body {
         padding: 6px 8px;
     }
 }
+
+/* ===== Moments Only View ===== */
+.moments-only-view {
+    padding: 20px 0;
+}
+
+.moments-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.moments-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.moments-count {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--accent-purple);
+    margin-left: 8px;
+}
+
+.moments-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    text-align: center;
+}
+
+.moments-empty-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.moments-empty h3 {
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.moments-empty p {
+    font-size: 0.9375rem;
+    color: var(--text-tertiary);
+}
+
+.moments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.moment-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-normal);
+}
+
+.moment-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.moment-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.moment-card-date {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent-purple);
+}
+
+.moment-card-mood {
+    font-size: 1.5rem;
+}
+
+.moment-card-journal {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+}
+
+.moment-card-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.moment-card-photo {
+    aspect-ratio: 1;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.moment-card-photo:hover {
+    transform: scale(1.03);
+    box-shadow: var(--shadow-md);
+}
+
+.moment-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+    .moments-list {
+        padding: 0 16px;
+    }
+    
+    .moment-card {
+        padding: 20px;
+    }
+    
+    .moment-card-photos {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 8px;
+    }
+}
